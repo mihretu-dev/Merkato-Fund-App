@@ -1,21 +1,19 @@
+import { LocalizedText as Text } from '@/src/i18n/LocalizedText';
 /**
- * Merkato Fund — Financial MetricTile Primitive
- *
- * Clean, high-contrast metric container displaying financial parameters,
- * pool counts, yields, or days remaining with accessible labels.
+ * Merkato Fund — Theme-Aware MetricTile Primitive
  */
 
 import React from 'react';
-import { View, Text, StyleSheet, ViewStyle } from 'react-native';
-import { colors, radii, spacing, typography, fontFamilies } from '@/src/theme/tokens';
-import { StatusPill } from './StatusPill';
+import { View, StyleSheet, ViewStyle } from 'react-native';
+import { radii, spacing, typography, fontFamilies, useTheme } from '@/src/theme/tokens';
+import { StatusPill, PillStatus } from './StatusPill';
 
 interface MetricTileProps {
   label: string;
   value: string;
   subtitle?: string;
   statusLabel?: string;
-  statusType?: 'healthy' | 'caution' | 'critical' | 'info';
+  statusType?: PillStatus;
   style?: ViewStyle;
   highlight?: boolean;
 }
@@ -25,38 +23,49 @@ export function MetricTile({
   value,
   subtitle,
   statusLabel,
-  statusType = 'healthy',
+  statusType = 'active',
   style,
   highlight = false,
 }: MetricTileProps) {
+  const { theme, isDark } = useTheme();
+
   return (
     <View
       style={[
         styles.container,
-        highlight && styles.highlightContainer,
+        {
+          backgroundColor: theme.surface,
+          borderColor: highlight ? theme.secondary : theme.surfaceBorder,
+        },
+        highlight && {
+          backgroundColor: theme.surfaceElevated,
+        },
         style,
       ]}
       accessibilityRole="summary"
-      accessibilityLabel={`${label}: ${value}${subtitle ? `, ${subtitle}` : ''}`}>
+      accessibilityLabel={`${label}: ${value}${subtitle ? `, ${subtitle}` : ''}`}
+    >
       <View style={styles.topRow}>
-        <Text style={styles.label} numberOfLines={1}>
+        <Text style={[styles.label, { color: theme.textSecondary }]} numberOfLines={1}>
           {label.toUpperCase()}
         </Text>
-        {statusLabel && (
-          <StatusPill status={statusType} label={statusLabel} size="small" />
-        )}
+        {statusLabel && <StatusPill status={statusType} label={statusLabel} size="small" />}
       </View>
 
       <Text
-        style={[styles.value, highlight && styles.highlightValue]}
+        style={[
+          styles.value,
+          { color: highlight ? theme.primary : theme.textPrimary },
+        ]}
         numberOfLines={1}
         adjustsFontSizeToFit
-        minimumFontScale={0.75}>
+        minimumFontScale={0.75}
+      >
         {value}
       </Text>
 
       {subtitle && (
-        <Text style={styles.subtitle} numberOfLines={1}>
+        <Text style={[styles.subtitle, { color: theme.textMuted }]} numberOfLines={1}>
           {subtitle}
         </Text>
       )}
@@ -66,49 +75,39 @@ export function MetricTile({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.dark.surfaceElevated,
     borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: colors.dark.surfaceBorder,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
     flex: 1,
     minWidth: 0,
-  },
-  highlightContainer: {
-    borderColor: 'rgba(13, 148, 136, 0.4)',
-    backgroundColor: 'rgba(13, 148, 136, 0.1)',
   },
   topRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 4,
+    marginBottom: 6,
+    gap: 4,
   },
   label: {
     fontFamily: fontFamilies.sans,
-    color: colors.dark.textSecondary,
     fontSize: 11,
     fontWeight: typography.fontWeights.semibold,
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
+    flexShrink: 1,
   },
   value: {
     fontFamily: fontFamilies.sans,
     fontVariant: ['tabular-nums'],
-    color: colors.dark.textPrimary,
     fontSize: 18,
-    lineHeight: 22,
+    lineHeight: 24,
     fontWeight: typography.fontWeights.bold,
     marginBottom: 2,
   },
-  highlightValue: {
-    color: colors.primaryLight,
-  },
   subtitle: {
     fontFamily: fontFamilies.sans,
-    color: colors.dark.textMuted,
-    fontSize: 11,
-    lineHeight: 14,
+    fontSize: 12,
+    lineHeight: 16,
   },
 });
 

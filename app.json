@@ -13,7 +13,7 @@
     "android": {
       "package": "com.merkatofund.app",
       "adaptiveIcon": {
-        "backgroundColor": "#EBDBC3",
+        "backgroundColor": "#3B211D",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -32,7 +32,7 @@
         {
           "image": "./assets/images/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#EBDBC3"
+          "backgroundColor": "#3B211D"
         }
       ]
     ],
@@ -51,3 +51,4 @@
     }
   }
 }
+

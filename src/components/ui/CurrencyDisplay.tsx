@@ -1,12 +1,11 @@
+import { LocalizedText as Text } from '@/src/i18n/LocalizedText';
 /**
- * Merkato Fund — Accessible Currency Display Primitive
- *
- * Formats Ethiopian Birr (ETB) with clear typography hierarchy and screen reader labeling.
+ * Merkato Fund — Theme-Aware CurrencyDisplay Primitive
  */
 
 import React from 'react';
-import { View, Text, StyleSheet, ViewStyle } from 'react-native';
-import { colors, typography, spacing, fontFamilies } from '@/src/theme/tokens';
+import { View, StyleSheet, ViewStyle } from 'react-native';
+import { typography, spacing, fontFamilies, useTheme } from '@/src/theme/tokens';
 import { formatETB } from '@/src/domain/calculations/currency';
 
 interface CurrencyDisplayProps {
@@ -14,6 +13,7 @@ interface CurrencyDisplayProps {
   label?: string;
   size?: 'sm' | 'md' | 'lg' | 'giant';
   showSign?: boolean;
+  hidden?: boolean;
   color?: string;
   style?: ViewStyle;
 }
@@ -23,20 +23,22 @@ export function CurrencyDisplay({
   label,
   size = 'md',
   showSign = false,
+  hidden = false,
   color,
   style,
 }: CurrencyDisplayProps) {
-  const formatted = formatETB(amountETB, { showSign });
-  const textColor = color || colors.dark.textPrimary;
+  const { theme } = useTheme();
+  const formatted = hidden ? 'ETB ••••••' : formatETB(amountETB, { showSign });
+  const textColor = color || theme.textPrimary;
 
   return (
     <View
       style={[styles.container, style]}
       accessible={true}
       accessibilityRole="text"
-      accessibilityLabel={`${label ? `${label}: ` : ''}${formatted}`}
+      accessibilityLabel={`${label ? `${label}: ` : ''}${hidden ? 'Hidden balance' : formatted}`}
     >
-      {label && <Text style={styles.label}>{label}</Text>}
+      {label && <Text style={[styles.label, { color: theme.textSecondary }]}>{label}</Text>}
       <Text style={[styles.amount, sizeStyles[size], { color: textColor }]}>
         {formatted}
       </Text>
@@ -51,7 +53,6 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: fontFamilies.sans,
     fontSize: typography.fontSizes.xs,
-    color: colors.dark.textSecondary,
     fontWeight: typography.fontWeights.medium,
     textTransform: 'uppercase',
     letterSpacing: 0.5,

@@ -1,26 +1,13 @@
+import { LocalizedText as Text } from '@/src/i18n/LocalizedText';
 /**
  * Merkato Fund — Accessible AppButton Primitive
- *
- * Ensures compliance with Apple HIG and WCAG 2.1 AA:
- * - Minimum touch target height: 48pt (exceeds 44pt minimum)
- * - Clear accessibility labels & roles
- * - Loading indicator state
- * - Color contrast compliant variants
- * - Dynamic light/dark theme adaptation
  */
 
 import React from 'react';
-import {
-  TouchableOpacity,
-  Text,
-  ActivityIndicator,
-  StyleSheet,
-  ViewStyle,
-  TextStyle,
-} from 'react-native';
+import { TouchableOpacity, ActivityIndicator, StyleSheet, ViewStyle, TextStyle, StyleProp } from 'react-native';
 import { radii, spacing, typography, layout, fontFamilies, useTheme } from '@/src/theme/tokens';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'gold' | 'outline' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger';
 
 interface AppButtonProps {
   title: string;
@@ -28,8 +15,8 @@ interface AppButtonProps {
   variant?: ButtonVariant;
   disabled?: boolean;
   loading?: boolean;
-  style?: ViewStyle;
-  textStyle?: TextStyle;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
   accessibilityLabel?: string;
   accessibilityHint?: string;
   fullWidth?: boolean;
@@ -52,25 +39,17 @@ export function AppButton({
 
   const dynamicVariantStyles: Record<ButtonVariant, ViewStyle> = {
     primary: {
-      backgroundColor: colors.primary,
-      shadowColor: colors.primary,
+      backgroundColor: colors.accentGold,
+      shadowColor: colors.accentGold,
       shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: isDark ? 0.35 : 0.2,
+      shadowOpacity: isDark ? 0.3 : 0.16,
       shadowRadius: 6,
-      elevation: 3,
+      elevation: 2,
     },
     secondary: {
       backgroundColor: theme.surfaceElevated,
       borderWidth: 1,
       borderColor: theme.surfaceBorder,
-    },
-    gold: {
-      backgroundColor: colors.accentGold,
-      shadowColor: colors.accentGold,
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.3,
-      shadowRadius: 6,
-      elevation: 3,
     },
     outline: {
       backgroundColor: 'transparent',
@@ -78,28 +57,24 @@ export function AppButton({
       borderColor: theme.surfaceBorder,
     },
     danger: {
-      backgroundColor: colors.status.critical,
+      backgroundColor: theme.surfaceElevated,
     },
   };
 
   const dynamicVariantTextStyles: Record<ButtonVariant, TextStyle> = {
     primary: {
-      color: '#FFFFFF',
+      color: '#0A0A0A',
       fontWeight: typography.fontWeights.bold,
     },
     secondary: {
       color: theme.textPrimary,
-    },
-    gold: {
-      color: '#0A0E17',
-      fontWeight: typography.fontWeights.bold,
     },
     outline: {
       color: theme.textPrimary,
       fontWeight: typography.fontWeights.semibold,
     },
     danger: {
-      color: '#FFFFFF',
+      color: theme.textPrimary,
       fontWeight: typography.fontWeights.bold,
     },
   };
@@ -124,7 +99,7 @@ export function AppButton({
       {loading ? (
         <ActivityIndicator
           size="small"
-          color={variant === 'outline' ? colors.primary : '#FFFFFF'}
+          color={variant === 'primary' ? '#0A0A0A' : theme.textPrimary}
         />
       ) : (
         <Text
@@ -148,7 +123,7 @@ const styles = StyleSheet.create({
     minWidth: layout.minTouchTarget,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
-    borderRadius: radii.full,
+    borderRadius: radii.md,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
@@ -164,6 +139,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
   disabled: {
-    opacity: 0.45,
+    opacity: 0.5,
   },
 });
+

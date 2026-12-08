@@ -1,0 +1,33 @@
+import { LocalizedText as Text } from '@/src/i18n/LocalizedText';
+import { LocalizedTextInput as TextInput } from '@/src/i18n/LocalizedText';
+import React, { useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SymbolView } from 'expo-symbols';
+import { AppButton, MerkatoLogo, NoticeBanner } from '@/src/components/ui';
+import { useAuthStore } from '@/src/stores/useAuthStore';
+import { validateEthiopianPhone } from '@/src/services/api/authService';
+import { fontFamilies, radii, spacing, useTheme } from '@/src/theme/tokens';
+
+export default function LoginScreen() {
+  const router=useRouter(), insets=useSafeAreaInsets(), {theme,colors}=useTheme();
+  const attemptLogin=useAuthStore(s=>s.attemptLogin), isLoading=useAuthStore(s=>s.isLoading), authError=useAuthStore(s=>s.authError), clearAuthError=useAuthStore(s=>s.clearAuthError);
+  const [phone,setPhone]=useState(''),[password,setPassword]=useState(''),[show,setShow]=useState(false),[error,setError]=useState('');
+  const signIn=async()=>{clearAuthError();const invalid=validateEthiopianPhone(phone)||(!password.trim()?'Enter your password.':'');if(invalid){setError(invalid);return}setError('');const result=await attemptLogin({phoneNumber:phone.trim(),password});if(result.ok)router.replace('/(tabs)')};
+  const field={backgroundColor:'#FBF7F0',borderColor:'#E8DFD5',color:theme.textPrimary};
+  return <KeyboardAvoidingView style={[styles.screen,{backgroundColor:'#fff'}]} behavior={Platform.OS==='ios'?'padding':'height'} keyboardVerticalOffset={insets.top}><ScrollView contentContainerStyle={[styles.content,{paddingTop:Math.max(insets.top,22),paddingBottom:Math.max(insets.bottom,24)}]} keyboardDismissMode={Platform.OS==='ios'?'interactive':'on-drag'} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <View style={styles.brand}><MerkatoLogo size={205} rounded={false} showBorder={false}/></View>
+    {authError?<NoticeBanner tone="warning" title="Sign-in unavailable" message={authError} style={{marginBottom:10}}/>:null}
+    <View style={[styles.input,field]}><SymbolView name={{ios:'phone',android:'call',web:'call'}} tintColor="#61534F" size={18}/><TextInput value={phone} onChangeText={setPhone} placeholder="Phone Number" placeholderTextColor="#827873" keyboardType="phone-pad" style={styles.entry} accessibilityLabel="Phone Number"/></View>
+    <View style={[styles.input,field]}><SymbolView name={{ios:'lock',android:'lock',web:'lock'}} tintColor="#61534F" size={18}/><TextInput value={password} onChangeText={setPassword} placeholder="Password" placeholderTextColor="#827873" secureTextEntry={!show} style={styles.entry} accessibilityLabel="Password"/><TouchableOpacity onPress={()=>setShow(!show)} accessibilityRole="button"><SymbolView name={{ios:show?'eye':'eye.slash',android:show?'visibility':'visibility_off',web:show?'visibility':'visibility_off'}} tintColor="#61534F" size={19}/></TouchableOpacity></View>
+    {error?<Text style={styles.error}>{error}</Text>:null}
+    <TouchableOpacity style={styles.forgot} onPress={()=>router.push('/forgot-password')}><Text style={styles.link}>Forgot Password?</Text></TouchableOpacity>
+    <AppButton title="Login" onPress={signIn} loading={isLoading} style={styles.login} textStyle={{color:'#FFFFFF'}}/>
+  </ScrollView></KeyboardAvoidingView>;
+}
+const styles=StyleSheet.create({screen:{flex:1},content:{flexGrow:1,paddingHorizontal:24,justifyContent:'center'},brand:{alignItems:'center',marginBottom:22},input:{height:52,borderWidth:1,borderRadius:13,paddingHorizontal:14,flexDirection:'row',alignItems:'center',gap:12,marginBottom:10},entry:{flex:1,height:'100%',fontFamily:fontFamilies.sans,fontSize:14,color:'#0A0A0A'},forgot:{alignSelf:'flex-end',paddingVertical:8},link:{fontFamily:fontFamilies.sans,fontSize:12,color:'#3B211D'},login:{backgroundColor:'#3B211D',borderRadius:12,marginTop:6},error:{fontFamily:fontFamilies.sans,fontSize:12,color:'#A02020'}});
+
+
+
+

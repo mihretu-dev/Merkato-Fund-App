@@ -46,8 +46,9 @@ export function Card({ children, style, variant = 'surface' }: CardProps) {
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: radii.lg,
+    borderRadius: radii.md,
     padding: spacing.lg,
     borderWidth: 1,
   },
 });
+

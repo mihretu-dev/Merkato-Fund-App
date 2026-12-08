@@ -2,7 +2,7 @@
  * Merkato Fund — Theme Zustand Store
  *
  * Manages user theme preference ('light' | 'dark' | 'system')
- * with persistence and instant reactive updates without app reload.
+ * with persistence and instant reactive updates.
  */
 
 import { create } from 'zustand';
@@ -19,10 +19,10 @@ const getInitialThemePreference = (): ThemePreference => {
         return saved;
       }
     } catch {
-      // ignore
+      // ignore storage access issues
     }
   }
-  return 'system';
+  return 'light';
 };
 
 interface ThemeState {
@@ -38,7 +38,7 @@ export const useThemeStore = create<ThemeState>((set) => ({
       try {
         window.localStorage.setItem(STORAGE_KEY, preference);
       } catch {
-        // ignore
+        // ignore storage access issues
       }
     }
     set({ themePreference: preference });

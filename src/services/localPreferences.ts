@@ -1,0 +1,4 @@
+import { Platform } from 'react-native';
+const filePrefix='merkato-preference-';
+export async function readLocalPreference(key:string):Promise<string|null>{try{if(Platform.OS==='web')return typeof localStorage==='undefined'?null:localStorage.getItem(filePrefix+key);const fs=await import('expo-file-system/legacy');if(!fs.documentDirectory)return null;const uri=fs.documentDirectory+filePrefix+key+'.txt';return (await fs.getInfoAsync(uri)).exists?await fs.readAsStringAsync(uri):null}catch{return null}}
+export async function writeLocalPreference(key:string,value:string):Promise<void>{try{if(Platform.OS==='web'){if(typeof localStorage!=='undefined')localStorage.setItem(filePrefix+key,value);return}const fs=await import('expo-file-system/legacy');if(fs.documentDirectory)await fs.writeAsStringAsync(fs.documentDirectory+filePrefix+key+'.txt',value)}catch{/* Local preference storage is optional. */}}

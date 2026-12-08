@@ -7,7 +7,7 @@
 
 import { useColorScheme } from '@/components/useColorScheme';
 import { useThemeStore, ThemePreference } from '@/src/stores/useThemeStore';
-import { colors, spacing, radii, typography, fontFamilies } from './tokens';
+import { colors, spacing, radii, typography, fontFamilies } from './palette';
 
 export function useTheme() {
   const colorScheme = useColorScheme();

@@ -3,13 +3,14 @@ import { LoginCredentials, ServiceActionResult, MemberProfile } from '@/src/doma
 import { authService } from '@/src/services/api/authService';
 import { developmentAuthService, targetsDevelopmentSampleAccount } from '@/src/services/mock/DevelopmentAuthService';
 import { useMemberStore } from '@/src/stores/useMemberStore';
+import { canUseDemoAuth } from '@/src/config/demoAuth';
 
 export function isDevelopmentBuild(): boolean {
   return typeof __DEV__ !== 'undefined' && __DEV__;
 }
 
 export function canUseDevelopmentMockAuth(isDevelopment = isDevelopmentBuild()): boolean {
-  return isDevelopment;
+  return canUseDemoAuth(isDevelopment);
 }
 
 interface AuthState {

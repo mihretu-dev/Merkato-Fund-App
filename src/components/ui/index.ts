@@ -1,4 +1,5 @@
 export * from './AppButton';
+export * from './BrandGoldGradient';
 export * from './Card';
 export * from './CurrencyDisplay';
 export * from './MerkatoLogo';

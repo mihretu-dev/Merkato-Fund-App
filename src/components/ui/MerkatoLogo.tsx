@@ -41,7 +41,7 @@ export function MerkatoLogo({
           width: size,
           height: size,
           borderRadius,
-          backgroundColor: isDark ? '#1C1917' : '#F5EEDB',
+          backgroundColor: 'transparent',
           borderColor: showBorder ? (isDark ? '#44403C' : '#D6C7A1') : 'transparent',
           borderWidth: showBorder ? 1 : 0,
         },
@@ -50,7 +50,7 @@ export function MerkatoLogo({
       accessibilityRole="image"
       accessibilityLabel={accessibilityLabel}>
       <Image
-        source={require('@/assets/images/merkato_logo.png')}
+        source={require('@/assets/brand-refresh/new-logo-transparent.png')}
         style={[
           styles.image,
           {
@@ -85,11 +85,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
   },
   image: {
     overflow: 'hidden',

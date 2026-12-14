@@ -1,11 +1,104 @@
-import { LocalizedText as Text } from '@/src/i18n/LocalizedText';
-import React,{useEffect} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import {useRouter} from 'expo-router';
-import {MerkatoLogo} from '@/src/components/ui';
-import {hasCompletedOnboarding} from '@/src/services/onboardingPersistence';
+import { useRouter } from 'expo-router';
+import { useVideoPlayer, VideoView } from 'expo-video';
+import { MerkatoLogo } from '@/src/components/ui';
+import { hasCompletedOnboarding } from '@/src/services/onboardingPersistence';
 
-export default function Entry(){const router=useRouter();useEffect(()=>{let live=true;void hasCompletedOnboarding().then(done=>{if(live)router.replace((done?'/login':'/onboarding') as never)});return()=>{live=false}},[router]);return <View style={s.page}><MerkatoLogo size={220} rounded={false} showBorder={false}/><ActivityIndicator color="#EAB308" style={{marginTop:22}}/><Text style={s.copy}>Initializing…</Text></View>}
-const s=StyleSheet.create({page:{flex:1,backgroundColor:'#3B211D',alignItems:'center',justifyContent:'center'},copy:{fontSize:20,color:'#fff',marginTop:12}});
+const launchVideo = require('@/assets/brand-refresh/launch-screen.mp4');
+type EntryRoute = '/login' | '/onboarding';
 
+export default function Entry() {
+  const router = useRouter();
+  const [videoFinished, setVideoFinished] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
+  const [destination, setDestination] = useState<EntryRoute | null>(null);
+  const playerStarted = useRef(false);
+  const hasNavigated = useRef(false);
+  const player = useVideoPlayer(launchVideo, (videoPlayer) => {
+    videoPlayer.loop = false;
+    videoPlayer.muted = true;
+  });
 
+  useEffect(() => {
+    let active = true;
+    const finishVideo = () => {
+      if (active) setVideoFinished(true);
+    };
+    const finishSubscription = player.addListener('playToEnd', finishVideo);
+    const statusSubscription = player.addListener('statusChange', ({ status, error }) => {
+      if (error || status === 'error') {
+        finishVideo();
+        return;
+      }
+      if (status === 'readyToPlay') {
+        setVideoReady(true);
+        if (!playerStarted.current) {
+          playerStarted.current = true;
+          player.play();
+        }
+      }
+    });
+    if (player.status === 'readyToPlay') {
+      setVideoReady(true);
+      playerStarted.current = true;
+      player.play();
+    }
+    const videoFallback = setTimeout(finishVideo, 16_000);
+    const routeFallback = setTimeout(() => {
+      if (active) setDestination((current) => current ?? '/login');
+    }, 20_000);
+
+    void hasCompletedOnboarding()
+      .then((completed) => {
+        if (active) setDestination(completed ? '/login' : '/onboarding');
+      })
+      .catch(() => {
+        if (active) setDestination('/login');
+      });
+
+    return () => {
+      active = false;
+      clearTimeout(videoFallback);
+      clearTimeout(routeFallback);
+      finishSubscription.remove();
+      statusSubscription.remove();
+    };
+  }, [player]);
+
+  useEffect(() => {
+    if (!videoFinished || !destination || hasNavigated.current) return;
+    hasNavigated.current = true;
+    router.replace(destination);
+  }, [destination, router, videoFinished]);
+
+  return (
+    <View style={styles.page}>
+      <VideoView
+        player={player}
+        style={styles.video}
+        contentFit="contain"
+        nativeControls={false}
+        allowsPictureInPicture={false}
+      />
+      {!videoReady ? (
+        <View style={styles.fallback} pointerEvents="none">
+          <MerkatoLogo size={220} rounded={false} showBorder={false} />
+          <ActivityIndicator color="#EAB308" style={styles.spinner} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: '#EEEEEE' },
+  video: { ...StyleSheet.absoluteFill },
+  fallback: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#EEEEEE',
+  },
+  spinner: { marginTop: 22 },
+});

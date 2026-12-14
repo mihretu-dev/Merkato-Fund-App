@@ -101,7 +101,7 @@ export default function EditProfileScreen() {
 
           <View style={styles.field}>
             <Text style={[styles.label, { color: theme.textPrimary }]}>Email</Text>
-            <TextInput value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" style={[styles.input,{backgroundColor:isDark?theme.surfaceElevated:'#FBF7F0',borderColor:theme.surfaceBorder,color:theme.textPrimary}]} />
+            <TextInput value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" style={[styles.input,{backgroundColor:isDark?theme.surfaceElevated:'#FFFFFF',borderColor:theme.surfaceBorder,color:theme.textPrimary}]} />
           </View>
 
           <View style={styles.field}>

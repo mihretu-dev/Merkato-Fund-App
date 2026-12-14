@@ -5,6 +5,7 @@ import { LocalizedText as Text } from '@/src/i18n/LocalizedText';
 
 import React from 'react';
 import { TouchableOpacity, ActivityIndicator, StyleSheet, ViewStyle, TextStyle, StyleProp } from 'react-native';
+import { BrandGoldGradient } from './BrandGoldGradient';
 import { radii, spacing, typography, layout, fontFamilies, useTheme } from '@/src/theme/tokens';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger';
@@ -39,7 +40,7 @@ export function AppButton({
 
   const dynamicVariantStyles: Record<ButtonVariant, ViewStyle> = {
     primary: {
-      backgroundColor: colors.accentGold,
+      backgroundColor: 'transparent',
       shadowColor: colors.accentGold,
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: isDark ? 0.3 : 0.16,
@@ -96,6 +97,9 @@ export function AppButton({
         style,
       ]}
     >
+      {variant === 'primary' ? (
+        <BrandGoldGradient style={[StyleSheet.absoluteFill, { borderRadius: radii.md }]} pointerEvents="none" />
+      ) : null}
       {loading ? (
         <ActivityIndicator
           size="small"

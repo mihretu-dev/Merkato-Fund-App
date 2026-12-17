@@ -9,6 +9,9 @@
 
 import { IAuthService } from '@/src/services/interfaces/IAuthService';
 import { LoginCredentials, MemberProfile, ServiceActionResult } from '@/src/domain/types';
+import type { Session } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { supabase, supabaseConfigurationError } from '@/src/services/supabase/client';
 
 export function validateEthiopianPhone(rawPhone: string): string | null {
   const cleaned = rawPhone.replace(/[\s\-()]/g, '');
@@ -23,7 +26,9 @@ export function validateEthiopianPhone(rawPhone: string): string | null {
 }
 
 class AuthService implements IAuthService {
-  async login(credentials: LoginCredentials): Promise<ServiceActionResult<MemberProfile>> {
+  constructor(private readonly client: SupabaseClient | null, private readonly configurationError: string | null) {}
+
+  async login(credentials: LoginCredentials): Promise<ServiceActionResult<Session>> {
     const phoneError = validateEthiopianPhone(credentials.phoneNumber);
     if (phoneError) {
       return {
@@ -41,16 +46,46 @@ class AuthService implements IAuthService {
       };
     }
 
-    // Brief async delay for loading state feedback
-    await new Promise((resolve) => setTimeout(resolve, 450));
+    if (this.configurationError || !this.client) {
+      return { ok: false, code: 'BACKEND_UNAVAILABLE', message: this.configurationError ?? 'Supabase authentication is unavailable.' };
+    }
+    try {
+      const { data, error } = await this.client.auth.signInWithPassword({ phone: toSupabasePhone(credentials.phoneNumber), password: credentials.password });
+      if (error) {
+        const invalidCredentials = error.code === 'invalid_credentials' || error.status === 400;
+        return { ok: false, code: invalidCredentials ? 'INVALID_CREDENTIALS' : 'BACKEND_UNAVAILABLE', message: invalidCredentials ? 'Phone number or password is incorrect.' : error.message };
+      }
+      if (!data.session) return { ok: false, code: 'BACKEND_UNAVAILABLE', message: 'Sign-in did not return an active session. Confirm the phone number is verified and try again.' };
+      return { ok: true, code: 'OK', message: 'Signed in successfully.', data: data.session };
+    } catch {
+      return { ok: false, code: 'BACKEND_UNAVAILABLE', message: 'Could not reach Supabase Auth. Check your connection and try again.' };
+    }
+  }
 
-    // Real backend authentication is not yet connected
-    return {
-      ok: false,
-      code: 'BACKEND_UNAVAILABLE',
-      message:
-        'Authentication server is not connected yet. Staff-issued member login will activate once the Merkato Fund backend API is live.',
-    };
+  async getSession(): Promise<Session | null> {
+    if (!this.client) return null;
+    const { data, error } = await this.client.auth.getSession();
+    if (error) throw error;
+    return data.session;
+  }
+
+  async getValidatedSession(): Promise<Session | null> {
+    if (!this.client) return null;
+    const session = await this.getSession();
+    if (!session) return null;
+    const { data, error } = await this.client.auth.getUser(session.access_token);
+    if (error) throw error;
+    return data.user?.id === session.user.id ? session : null;
+  }
+
+  async getAccessToken(): Promise<string | null> {
+    return (await this.getSession())?.access_token ?? null;
+  }
+
+  onAuthStateChange(callback: (session: Session | null) => void): { unsubscribe: () => void } {
+    if (!this.client) return { unsubscribe: () => undefined };
+    const { data } = this.client.auth.onAuthStateChange((_event, session) => callback(session));
+    return { unsubscribe: () => data.subscription.unsubscribe() };
   }
 
   async requestPasswordReset(phoneNumber: string): Promise<ServiceActionResult> {
@@ -118,9 +153,22 @@ class AuthService implements IAuthService {
   }
 
   async logout(): Promise<void> {
-    // Future: revoke refresh token on backend
-    await Promise.resolve();
+    if (!this.client) return;
+    const { error } = await this.client.auth.signOut({ scope: 'local' });
+    if (error) throw error;
   }
 }
 
-export const authService: IAuthService = new AuthService();
+function toSupabasePhone(rawPhone: string): string {
+  const digits = rawPhone.replace(/\D/g, '');
+  if (digits.startsWith('251')) return `+${digits}`;
+  if (digits.length === 10 && digits.startsWith('0')) return `+251${digits.slice(1)}`;
+  if (digits.length === 9) return `+251${digits}`;
+  return rawPhone.trim();
+}
+
+export function createAuthService(client: SupabaseClient | null, configurationError: string | null = null): IAuthService {
+  return new AuthService(client, configurationError);
+}
+
+export const authService: IAuthService = createAuthService(supabase, supabaseConfigurationError);

@@ -8,7 +8,9 @@ import { useTranslation } from '@/src/i18n/useTranslation';
 export default function TabLayout() {
   const { theme, colors } = useTheme();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const authReady = useAuthStore((state) => state.authReady);
   const { t } = useTranslation();
+  if (!authReady) return null;
   if (!isAuthenticated) return <Redirect href="/login" />;
   const icon = (ios: string, android: string) => ({ color }: any) => <SymbolView name={{ ios, android, web: android } as any} tintColor={color ?? colors.primary} size={21} />;
   return <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: colors.primary, tabBarInactiveTintColor: theme.textMuted, tabBarStyle: { backgroundColor: theme.surface, borderTopColor: theme.surfaceBorder, height: 64, paddingTop: 6, paddingBottom: 7, elevation: 8 }, tabBarLabelStyle: { fontFamily: fontFamilies.sans, fontSize: 10, fontWeight: '600' } }}>

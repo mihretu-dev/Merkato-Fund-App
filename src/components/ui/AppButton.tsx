@@ -64,7 +64,7 @@ export function AppButton({
 
   const dynamicVariantTextStyles: Record<ButtonVariant, TextStyle> = {
     primary: {
-      color: '#0A0A0A',
+      color: '#000000',
       fontWeight: typography.fontWeights.bold,
     },
     secondary: {

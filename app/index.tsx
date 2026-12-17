@@ -4,9 +4,10 @@ import { useRouter } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { MerkatoLogo } from '@/src/components/ui';
 import { hasCompletedOnboarding } from '@/src/services/onboardingPersistence';
+import { useAuthStore } from '@/src/stores/useAuthStore';
 
-const launchVideo = require('@/assets/brand-refresh/launch-screen.mp4');
-type EntryRoute = '/login' | '/onboarding';
+const launchVideo = require('@/assets/brand-refresh/NEW-launch-screen.mp4');
+type EntryRoute = '/login' | '/onboarding' | '/(tabs)';
 
 export default function Entry() {
   const router = useRouter();
@@ -51,7 +52,10 @@ export default function Entry() {
 
     void hasCompletedOnboarding()
       .then((completed) => {
-        if (active) setDestination(completed ? '/login' : '/onboarding');
+        if (active) {
+          const authenticated = useAuthStore.getState().isAuthenticated;
+          setDestination(authenticated ? '/(tabs)' : completed ? '/login' : '/onboarding');
+        }
       })
       .catch(() => {
         if (active) setDestination('/login');
@@ -92,13 +96,13 @@ export default function Entry() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#EEEEEE' },
+  page: { flex: 1, backgroundColor: '#FFFFFF' },
   video: { ...StyleSheet.absoluteFill },
   fallback: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#EEEEEE',
+    backgroundColor: '#FFFFFF',
   },
   spinner: { marginTop: 22 },
 });

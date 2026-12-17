@@ -15,7 +15,7 @@ export const colors = {
   light: {
     primary: '#EAB308', secondary: '#0A0A0A', primaryDark: '#B98100', primaryLight: '#FACC15',
     background: '#FFFFFF', surface: '#FFFFFF', surfaceElevated: '#FFFDF5', surfaceBorder: '#E8D189',
-    surfaceBorderFocused: '#EAB308', textPrimary: '#0A0A0A', textSecondary: '#333333', textMuted: '#666666',
+    surfaceBorderFocused: '#EAB308', textPrimary: '#000000', textSecondary: '#000000', textMuted: '#000000',
     divider: '#E8D189', card: '#FFFFFF',
   },
   dark: {
@@ -35,8 +35,8 @@ export const colors = {
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32, huge: 40 } as const;
 export const radii = { xs: 4, sm: 8, md: 12, lg: 14, xl: 18, full: 9999 } as const;
 export const fontFamilies = {
-  sans: Platform.select({ web: "'Noto Sans Ethiopic', 'Abyssinica SIL', 'Ebrima', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", ios: 'System', android: 'sans-serif', default: 'sans-serif' }),
-  mono: Platform.select({ web: "'JetBrains Mono', 'SF Mono', Consolas, Menlo, monospace", ios: 'Menlo', android: 'monospace', default: 'monospace' }),
+  sans: Platform.select({ web: "Arial, Roboto, sans-serif", ios: 'System', android: 'sans-serif', default: 'sans-serif' }),
+  mono: Platform.select({ web: "Arial, Roboto, sans-serif", ios: 'System', android: 'sans-serif', default: 'sans-serif' }),
 };
 export const typography = {
   fontSizes: { xs: 12, sm: 14, md: 16, lg: 18, xl: 22, xxl: 26, display: 32 },

@@ -40,7 +40,7 @@ function RootLayoutNav() {
   return <SafeAreaProvider><ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}><StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} /><Stack screenOptions={{ headerShown: false }}>
     <Stack.Screen name="index" /><Stack.Screen name="onboarding" /><Stack.Screen name="login" /><Stack.Screen name="forgot-password" /><Stack.Screen name="(tabs)" />
     <Stack.Screen name="deposit" /><Stack.Screen name="deposit-history" /><Stack.Screen name="ticket-details" />
-    <Stack.Screen name="notifications" /><Stack.Screen name="drawer-registration" /><Stack.Screen name="profile-edit" />
+    <Stack.Screen name="notifications" /><Stack.Screen name="today-winners" /><Stack.Screen name="drawer-registration" /><Stack.Screen name="profile-edit" />
     <Stack.Screen name="change-password" /><Stack.Screen name="legal" /><Stack.Screen name="language" />
   </Stack></ThemeProvider></SafeAreaProvider>;
 }

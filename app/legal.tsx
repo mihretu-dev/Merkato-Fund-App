@@ -1,62 +1,30 @@
 import { LocalizedText as Text } from '@/src/i18n/LocalizedText';
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import React from 'react';
+import { ScrollView, StyleSheet, Text as NativeText, TouchableOpacity, View } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SymbolView } from 'expo-symbols';
-import { BrandGoldGradient } from '@/src/components/ui/BrandGoldGradient';
-import { writeLocalPreference } from '@/src/services/localPreferences';
+import { TermsDocument } from '@/src/components/legal/TermsDocument';
+import { useTheme } from '@/src/theme/useTheme';
 import { useLanguageStore } from '@/src/stores/useLanguageStore';
 import { translateCopy } from '@/src/i18n/copy';
-
-const terms = [
-  { title: '1. Account Use', body: 'You are responsible for keeping your account credentials private and for activity performed through your account. Contact Merkato Fund support if you believe your account has been accessed without your permission.' },
-  { title: '2. Use of the Service', body: 'Use the app only for lawful purposes and provide accurate information when using its features. Do not interfere with the service or attempt to access another member’s account.' },
-  { title: '3. Financial Transactions', body: 'All deposits and withdrawals are subject to verification. We reserve the right to refuse or cancel transactions that we believe may be fraudulent or illegal. Payment processing is not currently connected in this app.' },
-  { title: '4. Privacy Policy', body: 'Personal information is used to provide and maintain the service. Details about collection, use, and retention must be described in the published Privacy Policy before production use.' },
-  { title: '5. Limitation of Liability', body: 'To the extent permitted by applicable law, Merkato Fund is not liable for indirect, incidental, special, consequential, or punitive damages resulting from use of the service.' },
-  { title: '6. Changes to Terms', body: 'These terms may be updated from time to time. The effective date and a notice of material changes should be provided when revised terms are published.' },
-];
 
 export default function Legal() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const language = useLanguageStore((state) => state.language);
   const { doc } = useLocalSearchParams<{ doc?: string }>();
-  const [accepted, setAccepted] = useState(false);
+  const { theme } = useTheme();
   const isTerms = doc === 'terms';
-  const continueWithTerms = async () => {
-    if (!accepted) return;
-    await writeLocalPreference('termsAccepted', 'true');
-    router.back();
-  };
 
-  return <View style={styles.page}>
-    <View style={[styles.header, { paddingTop: insets.top }]}>
+  return <View style={[styles.page, { backgroundColor: theme.background }]}>
+    <View style={[styles.header, { paddingTop: insets.top, borderBottomColor: theme.divider }]}>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={translateCopy('Back', language)} style={styles.back} onPress={() => router.back()}>
-        <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor="#000000" size={22} />
+        <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={theme.textPrimary} size={22} />
       </TouchableOpacity>
-      <Text style={styles.title}>{isTerms ? 'Terms & Policies' : doc === 'faq' ? 'FAQ' : 'Legal'}</Text>
+      <NativeText style={[styles.title, { color: theme.textPrimary }]}>{translateCopy(isTerms ? 'Terms & Policies' : doc === 'faq' ? 'FAQ' : 'Legal', language)}</NativeText>
     </View>
-    {isTerms ? <>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.draft}>Draft text for review before production use.</Text>
-        {terms.map((section) => <View style={styles.section} key={section.title}>
-          <Text style={styles.sectionTitle}>{section.title}</Text>
-          <Text style={styles.body}>{section.body}</Text>
-        </View>)}
-      </ScrollView>
-      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 14) }]}>
-        <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: accepted }} style={styles.checkboxRow} onPress={() => setAccepted((value) => !value)}>
-          <View style={[styles.checkbox, accepted && styles.checkboxOn]}>{accepted ? <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} tintColor="#000000" size={17} /> : null}</View>
-          <Text style={styles.agreeText}>I have read and agree to the Terms & Policies</Text>
-        </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: !accepted }} disabled={!accepted} style={[styles.continue, !accepted && styles.continueDisabled]} onPress={() => void continueWithTerms()}>
-          <BrandGoldGradient style={[StyleSheet.absoluteFill, { borderRadius: 12 }]} pointerEvents="none" />
-          <Text style={styles.continueText}>Accept & Continue</Text>
-        </TouchableOpacity>
-      </View>
-    </> : <View style={styles.empty}><Text style={styles.body}>This information is not available yet.</Text></View>}
+    {isTerms ? <ScrollView style={styles.scroll} contentContainerStyle={styles.content}><TermsDocument /></ScrollView> : <View style={styles.empty}><Text style={styles.body}>This information is not available yet.</Text></View>}
   </View>;
 }
 

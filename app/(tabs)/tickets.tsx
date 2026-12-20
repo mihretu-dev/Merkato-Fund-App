@@ -4,7 +4,6 @@ import { Modal, ScrollView, StyleSheet, Text as NativeText, TouchableOpacity, Vi
 import { SymbolView } from 'expo-symbols';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useMemberStore } from '@/src/stores/useMemberStore';
-import { SampleDataLabel } from '@/src/components/ui';
 import { useLanguageStore } from '@/src/stores/useLanguageStore';
 import { translateCopy } from '@/src/i18n/copy';
 
@@ -50,7 +49,6 @@ export default function Tickets() {
     <View style={styles.week}><TouchableOpacity onPress={() => changeWeek(-1)} style={styles.arrow}><SymbolView name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }} tintColor="#000000" size={18} /></TouchableOpacity><Text style={styles.weekText}>{formatDate(weekStart, locale, { month: 'short', day: 'numeric' })} – {formatDate(weekDates[6], locale, { month: 'short', day: 'numeric' })}</Text><TouchableOpacity onPress={() => changeWeek(1)} style={styles.arrow}><SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor="#000000" size={18} /></TouchableOpacity></View>
     <View style={styles.days}>{weekDates.map((date) => <TouchableOpacity key={date.toISOString()} onPress={() => setSelected(date)} style={[styles.day, sameDay(date, selected) && styles.dayOn]}><Text style={styles.dayName}>{formatDate(date, locale, { weekday: 'short' }).slice(0, 1)}</Text><Text style={styles.dayNum}>{date.getDate()}</Text></TouchableOpacity>)}</View>
     <View style={styles.tabs}>{(['winners', 'mine'] as const).map((key) => <TouchableOpacity key={key} onPress={() => setTab(key)} style={[styles.tab, key === tab && styles.tabOn]}><Text style={styles.tabText}>{key === 'winners' ? 'Winner Tickets' : `Your Ticket${tickets.length ? ` (${tickets.length})` : ''}`}</Text></TouchableOpacity>)}</View>
-    <View style={styles.notice}><SampleDataLabel /></View>
     <View style={styles.empty}><View style={styles.emptyIcon}><SymbolView name={{ ios: tab === 'winners' ? 'trophy' : 'ticket', android: tab === 'winners' ? 'emoji_events' : 'confirmation_number', web: tab === 'winners' ? 'emoji_events' : 'confirmation_number' }} tintColor="#000000" size={30} /></View><Text style={styles.emptyText}>{tab === 'winners' ? 'No winners for this date' : 'No tickets found'}</Text><Text style={styles.sub}>Ticket information is unavailable until the member service is connected.</Text></View>
 
     <Modal visible={calendarVisible} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setCalendarVisible(false)}>

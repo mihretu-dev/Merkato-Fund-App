@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { MerkatoLogo } from '@/src/components/ui';
 import { hasCompletedOnboarding } from '@/src/services/onboardingPersistence';
 import { useAuthStore } from '@/src/stores/useAuthStore';
+import { useTermsStore } from '@/src/stores/useTermsStore';
+import { resolveEntryDestination } from '@/src/legal/terms';
 
 const launchVideo = require('@/assets/brand-refresh/NEW-launch-screen.mp4');
-type EntryRoute = '/login' | '/onboarding' | '/(tabs)';
+type EntryRoute = ReturnType<typeof resolveEntryDestination>;
 
 export default function Entry() {
   const router = useRouter();
@@ -46,19 +48,22 @@ export default function Entry() {
       player.play();
     }
     const videoFallback = setTimeout(finishVideo, 16_000);
+    const resolve = (onboardingComplete: boolean) => resolveEntryDestination({
+      acceptedVersion: useTermsStore.getState().acceptedVersion,
+      authenticated: useAuthStore.getState().isAuthenticated, onboardingComplete,
+    });
     const routeFallback = setTimeout(() => {
-      if (active) setDestination((current) => current ?? '/login');
+      if (active) setDestination((current) => current ?? resolve(false));
     }, 20_000);
 
     void hasCompletedOnboarding()
       .then((completed) => {
         if (active) {
-          const authenticated = useAuthStore.getState().isAuthenticated;
-          setDestination(authenticated ? '/(tabs)' : completed ? '/login' : '/onboarding');
+          setDestination(resolve(completed));
         }
       })
       .catch(() => {
-        if (active) setDestination('/login');
+        if (active) setDestination(resolve(false));
       });
 
     return () => {
@@ -73,7 +78,8 @@ export default function Entry() {
   useEffect(() => {
     if (!videoFinished || !destination || hasNavigated.current) return;
     hasNavigated.current = true;
-    router.replace(destination);
+    // The generated route declarations may lag the new terms route until Expo starts.
+    router.replace(destination as Href);
   }, [destination, router, videoFinished]);
 
   return (
